@@ -1,0 +1,386 @@
+{
+  "info": {
+    "name": "Cloud Incident & Post-Mortem Tracker API",
+    "description": "Complete Postman v2.1 collection covering Health, Authentication/RBAC, Microservices, Incidents, Lifecycle Engine, Analytics/MTTR, and Post-Mortem APIs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "serviceId", "value": "" },
+    { "key": "incidentId", "value": "" },
+    { "key": "postMortemId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health",
+      "item": [
+        {
+          "name": "GET Health Readiness",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth & Users",
+      "item": [
+        {
+          "name": "POST Register Engineer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane SRE\",\n  \"email\": \"jane.sre@example.com\",\n  \"password\": \"StrongPassword!2026\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "POST Register Public ADMIN (Expect 403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rogue User\",\n  \"email\": \"rogue@example.com\",\n  \"password\": \"StrongPassword!2026\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "POST Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane.sre@example.com\",\n  \"password\": \"StrongPassword!2026\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "GET Current Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "GET Assignable Engineers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/assignable"
+          }
+        },
+        {
+          "name": "GET All Users (ADMIN Only)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "PATCH Update User Role (ADMIN Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": "{{baseUrl}}/users/{{userId}}/role"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Microservices",
+      "item": [
+        {
+          "name": "POST Register Service (ADMIN Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"api-gateway\",\n  \"description\": \"Edge ingress and authentication proxy.\",\n  \"environment\": \"PRODUCTION\",\n  \"owner\": \"Platform SRE\"\n}"
+            },
+            "url": "{{baseUrl}}/services"
+          }
+        },
+        {
+          "name": "GET List Services",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/services?page=1&limit=10&environment=PRODUCTION"
+          }
+        },
+        {
+          "name": "GET Service Detail + Impact",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/services/{{serviceId}}"
+          }
+        },
+        {
+          "name": "GET Service Incident History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/services/{{serviceId}}/incidents?page=1&limit=10&sortOrder=desc"
+          }
+        },
+        {
+          "name": "PATCH Update Service (ADMIN Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"owner\": \"Core Infrastructure\"\n}"
+            },
+            "url": "{{baseUrl}}/services/{{serviceId}}"
+          }
+        },
+        {
+          "name": "DELETE Service (ADMIN Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/services/{{serviceId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Incidents & Lifecycle",
+      "item": [
+        {
+          "name": "POST Create Incident",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Gateway 502 Spike\",\n  \"description\": \"Upstream TLS handshakes timing out across us-east ingress pods.\",\n  \"severity\": \"SEV-1\",\n  \"affectedServices\": [\"{{serviceId}}\"]\n}"
+            },
+            "url": "{{baseUrl}}/incidents"
+          }
+        },
+        {
+          "name": "GET List Incidents (Filtered)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/incidents?page=1&limit=10&severity=SEV-1&status=INVESTIGATING"
+          }
+        },
+        {
+          "name": "GET Incident By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/incidents/{{incidentId}}"
+          }
+        },
+        {
+          "name": "PATCH Update Incident Details",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"severity\": \"SEV-2\"\n}"
+            },
+            "url": "{{baseUrl}}/incidents/{{incidentId}}"
+          }
+        },
+        {
+          "name": "PATCH Transition to MITIGATED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"MITIGATED\",\n  \"comment\": \"Rolled back ingress config.\"\n}"
+            },
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/status"
+          }
+        },
+        {
+          "name": "PATCH Transition to RESOLVED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"comment\": \"Latency stabilized within SLO.\"\n}"
+            },
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/status"
+          }
+        },
+        {
+          "name": "GET Incident Lifecycle History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/history"
+          }
+        },
+        {
+          "name": "DELETE Incident (ADMIN Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/incidents/{{incidentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Analytics & MTTR",
+      "item": [
+        {
+          "name": "GET Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/dashboard"
+          }
+        },
+        {
+          "name": "GET Overall MTTR",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/mttr"
+          }
+        },
+        {
+          "name": "GET Severity Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/severity"
+          }
+        },
+        {
+          "name": "GET Status Distribution",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/status"
+          }
+        },
+        {
+          "name": "GET Service Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/services"
+          }
+        },
+        {
+          "name": "GET Daily UTC Trends",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/trends"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Post-Mortems",
+      "item": [
+        {
+          "name": "POST Create Post-Mortem (RESOLVED Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"summary\": \"Upstream timeout regression triggered 502 errors for 14 minutes.\",\n  \"rootCause\": \"Unvalidated ingress Helm override removed keepalive timeout.\",\n  \"businessImpact\": \"12% failed checkout requests during peak window.\",\n  \"resolutionSteps\": \"Reverted ingress chart release and drained unhealthy pods.\",\n  \"lessonsLearned\": \"Automated synthetic probes caught spike within 90 seconds.\",\n  \"preventiveActions\": \"Add Helm schema lint check in CI/CD pipeline.\"\n}"
+            },
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/postmortem"
+          }
+        },
+        {
+          "name": "GET List Post-Mortems",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/postmortems?page=1&limit=10"
+          }
+        },
+        {
+          "name": "GET Post-Mortem By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/postmortems/{{postMortemId}}"
+          }
+        },
+        {
+          "name": "GET Post-Mortem By Incident ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/incidents/{{incidentId}}/postmortem"
+          }
+        },
+        {
+          "name": "PATCH Update Post-Mortem (ADMIN or Creator)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preventiveActions\": \"Enforced Helm schema validation and automated canary rollback.\"\n}"
+            },
+            "url": "{{baseUrl}}/postmortems/{{postMortemId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

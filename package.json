@@ -1,0 +1,24 @@
+{
+  "name": "cloud-incident-tracker",
+  "version": "1.0.0",
+  "description": "Cloud Incident & Post-Mortem Tracker — From Production Failure to Actionable Engineering Insights.",
+  "private": true,
+  "scripts": {
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "start:server": "npm start --prefix server",
+    "build:client": "npm run build --prefix client",
+    "seed:admin": "npm run seed:admin --prefix server",
+    "seed:demo": "npm run seed:demo --prefix server",
+    "test:server": "npm test --prefix server",
+    "test:client": "npm test --prefix client"
+  },
+  "keywords": [
+    "mern",
+    "incident-management",
+    "post-mortem",
+    "mttr",
+    "devops"
+  ],
+  "license": "ISC"
+}
